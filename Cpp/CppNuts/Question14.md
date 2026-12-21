@@ -28,7 +28,7 @@ int main() {
 ```
 
 
-<img src="/Users/a/Desktop/cpp/pictures/Question14_friend_class.png" width="300">
+<img src="../../pictures/Question14_friend_class.png" width="300">
 
 A friend (whether a function or a class) has the exact same access rights as a member function of the class that granted the friendship.
 
