@@ -1,6 +1,6 @@
 /**
  * CONCURRANCY: Multiple things can happen at once, the order matters, and sometimes taks have to wait on shared resources.
- * PARALLELISM: Everything happens at once, instantaneously, and no waiting is required.
+ * PARALLELISM: Tasks execute at the same time (e.g. on multiple cores). They still take time and may need to synchronize and wait.
  */
 
  #include <iostream>

@@ -10,7 +10,7 @@ Memory Address Abstraction via `std::size_t` means using a conceptual type that 
 
 ### Why `std::size_t` is mandatory (vs.`int`)
 
-- Memory Safety (Range): On a 64-bit systems, a 32-bit `unsigned int` caps out at 4GB. If you index a large order book or tick-data array exceeding 4 GB, an `int` will overflow, leading to memory corruption. `size_t` guarantees it can address the entire available memory.
+- Memory Safety (Range): a signed 32-bit `int` overflows (UB) past 2^31-1 elements, and a 32-bit `unsigned int` wraps past 2^32-1. These are element counts, not bytes. `size_t` can represent the size of any object.
 - Performance (Native Width): on mainstream platforms `size_t` matches the register width (the standard does not guarantee this).
 - Semantic Correctness: Using `size_t` communicates intent. It tells other engineers (and the compiler) that the variable is a non-negative count or a memory offset, not a mathematical value that can be negative.
 

@@ -20,6 +20,7 @@ std::optional<int> parse_port(std::string_view s) {
     for (char c : s) {
         if (c < '0' || c > '9') return std::nullopt;
         port = port * 10 + (c - '0');
+        if (port > 65535) return std::nullopt; // check inside the loop to avoid signed overflow
     }
     if (port < 1 || port > 65535) return std::nullopt;
     return port;
@@ -53,13 +54,15 @@ void handle(const Message& m) {
             std::cout << "Ping id=" << msg.id << "\n";
         } else if constexpr (std::is_same_v<T, Text>) {
             std::cout << "Text body=" << msg.body << "\n";
+        } else {
+            static_assert(sizeof(T) == 0, "unhandled alternative");
         }
     }, m);
 }
 ```
 
 Interview point:
-- "`variant` forces me to handle every alternative explicitly."
+- "`std::visit` requires the visitor to accept every alternative. With an `if constexpr` chain, add a final `static_assert` branch so a new alternative is not silently ignored."
 
 ---
 

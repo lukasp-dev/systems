@@ -23,7 +23,8 @@ int main() {
 
 /**
  * when ran, we see some of the different values for shared_value
- * This is called a race condition.
+ * This is a data race (two threads access it, at least one writes, no
+ * synchronization), which is undefined behavior, not just a wrong value.
  * 
  * a@as-MacBook-Pro 09.concurrency % ./thread4
  * Shared value:10000

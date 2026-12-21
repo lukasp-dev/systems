@@ -1,9 +1,10 @@
 ### lvalue and rvalue
 
-**lvalue**: objects(object is a region of storage in the execution environment that can store a value. -> any type, including primitive types like `int` and `float`, as well as user-defined types like classes and structs are technically objects.) that have an identifiable, persistent memory location and can appear on both the left and right sides of an assignment.
+**lvalue**: objects(object is a region of storage in the execution environment that can store a value. -> any type, including primitive types like `int` and `float`, as well as user-defined types like classes and structs are technically objects.) that have an identifiable, persistent memory location.
 
-**rvalue**: temporary values or objects that do not persist beyond the expression that uses them and can only appear on the right side of an assignment.
--> 딱 그 줄에서만 연산을 위해 임시로 만들어졌다가, 세미콜론(`;`)을 찍고 다음 줄로 넘어가면 메모리에서 즉시 사라지는 값.
+**rvalue**: typically a temporary or a value about to expire (prvalue or xvalue).
+-> 임시 객체는 보통 그 full-expression (`;`) 끝에서 소멸한다. 단, `const T&` 나 `T&&` 에 바인딩하면 그 참조의 scope 까지 수명이 연장된다.
+("left/right side of an assignment" is only a rule of thumb: a `const` lvalue cannot be assigned to, and `std::string("a") = "b";` compiles.)
 
 When C++ gets an parameter, it can specify how to get one.
 1. `void func(int& a)` means it will get only **lvalues** as parameters, meaning no rvalue can be passed as the parameter.
@@ -29,7 +30,7 @@ int main(){
 
 결국은 성능 때문인데, C++ 설계짜들은 "값을 수정하지 않을 거라면, 굳이 임시 객체를 무겁게 복사하지 말고 참조만 쓱 당겨서 쓰게 해주자" 라고 판단한거임.
 
-Also, **number 2** is true, except for when we use `std::move()`. 
+**Number 2** still holds with `std::move()`: `std::move(x)` is itself an rvalue (an xvalue), so it can bind to `int&&`. The variable `x` on its own is still an lvalue.
 
 ```cpp
 std::vector<double> large_data = loadMarketData();
@@ -129,13 +130,13 @@ int main(){
 ```
 
 ### `move` 에 대하여 
-물리적으로는 주소가 존재함에도 불구하고, 언어 차원에서 주소 접근을 막아버림으로써 이를 `Rvalue`로 취급하는 것.
-(Despite having a persistent memory location in physical terms, the language specification forbids taking its address, effectively categorizing it as an rvalue.)
+`std::move(x)` 의 결과는 xvalue 이므로 rvalue 로 취급된다. 객체는 같은 메모리에 그대로 있다.
+(The object does not move; only the value category of the expression changes.)
 
 More specifically, 
-"In C++, an **rvalue** is essentially an expression that does not have a persistent **identity** in the eyes of the compiler. When we use `std::move(x)`, we are not physically moving the object in memory; rather, we are **casting** it to an **xvalue** (expiring value).
+"In C++, value categories are about two properties: does the expression have **identity**, and can it be **moved from**? A **prvalue** (e.g. `10`, a returned temporary) has no identity. An **xvalue** (the result of `std::move(x)`) has identity but may be moved from. Both are rvalues. `std::move(x)` moves nothing by itself; it only **casts** `x` to an xvalue.
 
-Even though the object still resides at the same **physical memory address**, the C++ type system treats the result of `std::move` as an anonymous temporary. By **restricting address-of operations** on this result, the language ensures that the object's resources can be safely 'stolen' or moved without the risk of the original identifier being misused."
+The object stays at the same **memory address**. What changes is which overload is chosen: `T&&` (move constructor / move assignment) can now bind to it."
 
 **another example of `move`**
 ```cpp
@@ -176,7 +177,7 @@ public:
         
         // ⭕ 수정 1 반영: 복사할 때도 안전하게 m_Size + 1 크기로 힙 할당
         m_Data = new char[m_Size + 1]; 
-        memcpy(m_Data, other.m_Data, m_Size);
+        if (other.m_Data) memcpy(m_Data, other.m_Data, m_Size); // moved-from 객체는 nullptr
         m_Data[m_Size] = '\0';
     }
     

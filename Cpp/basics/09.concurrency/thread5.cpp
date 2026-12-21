@@ -1,7 +1,9 @@
 /**
  * what if in the previous example, I commented out the gLock.unlock();?
- * the thread will never release the lock, and the main thread will be blocked
- * That is called a deadlock. (Lock is never released)
+* a thread that exits while still owning a std::mutex is undefined behavior.
+ * In practice, the other threads hang forever waiting for the lock.
+ * (Deadlock usually means a circular wait between locks, or relocking a mutex
+ * the thread already holds.)
  * 
  */
 

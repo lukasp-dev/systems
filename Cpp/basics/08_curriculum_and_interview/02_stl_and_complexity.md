@@ -33,7 +33,7 @@ If unsure, start with `std::vector` and justify why.
 
 - `std::sort`: O(n log n)
 - `std::find`: O(n)
-- `std::binary_search` / `std::lower_bound` (sorted range): O(log n)
+- `std::binary_search` / `std::lower_bound` (sorted range): O(log n) comparisons. Without random-access iterators (e.g. `std::set`) moving the iterator is O(n), so use the member `lower_bound`.
 - `unordered_map::find`: average O(1), worst O(n)
 - `map::find`: O(log n)
 

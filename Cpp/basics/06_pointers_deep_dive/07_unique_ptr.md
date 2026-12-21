@@ -29,8 +29,11 @@ void observe(const Foo& f);           // no ownership
 ### 3) Custom deleter
 
 ```cpp
-using FilePtr = std::unique_ptr<FILE, int(*)(FILE*)>;
-FilePtr fp(std::fopen("data.txt", "r"), &std::fclose);
+struct FileCloser {
+    void operator()(FILE* f) const { std::fclose(f); }
+};
+using FilePtr = std::unique_ptr<FILE, FileCloser>;
+FilePtr fp(std::fopen("data.txt", "r"));
 ```
 
 Useful for non-memory resources (FILE handles, sockets, OS handles).

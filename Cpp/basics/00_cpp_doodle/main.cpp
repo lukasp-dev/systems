@@ -185,6 +185,7 @@ public:
         std::cout << "[log] " << msg << '\n';
 
     }
+    virtual ~Logger() = default; // base 포인터로 delete 하므로 필요
 };
 
 class FileLogger : public Logger {
@@ -603,8 +604,9 @@ public:
         return *this;
     }
 
-    // noexcept가 중요: std::vector가 reallocate 할 때 move가 noexcept면 move,
-    // 아니면 copy를 선택한다. move ctor에 noexcept 붙이는 습관.
+    // noexcept가 중요: std::vector가 reallocate 할 때, 복사 가능한 타입은 move가 noexcept일 때만 move하고
+    // 아니면 copy를 선택한다 (move-only 타입은 그래도 move). move ctor에 noexcept 붙이는 습관.
+    ~StringWrapper() { delete[] data; } // 소유한 버퍼 해제
 };
 
 // [Rule of Zero 버전] 실무에서는 이렇게 쓴다 — move를 한 줄도 안 쓴다.

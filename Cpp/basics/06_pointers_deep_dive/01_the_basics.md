@@ -29,7 +29,7 @@ nullptr isn't forced or hacked into an in*. Rather, it is a special object nativ
 ```
 
 ### 3. Alignment and Padding
-A pointer should always point to an address that is a multiple of the data type's size.
+A pointer should always point to an address that is a multiple of the type's alignment, `alignof(T)` (not necessarily `sizeof(T)`).
 - A uint64_t* (8 bytes) should point to an address ending in 0 or 8 in hex.
 
 ### 4. Memory Segments

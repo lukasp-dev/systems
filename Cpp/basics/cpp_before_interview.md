@@ -350,6 +350,7 @@ Person(std::string n) {
 
 ```cpp
 class Meter {
+public:
     explicit Meter(int v) : value(v) {}
     int value;
 };
@@ -409,7 +410,7 @@ Resource Acquisition Is Initialization
 객체 소멸  → 자원 해제 (자동)
 ```
 
-스코프를 벗어나면 destructor가 **반드시** 호출된다 (stack 객체).
+스코프를 정상적으로 벗어나면(return, 처리되는 예외 포함) stack 객체의 destructor가 호출된다. `std::exit`, `std::abort`, 잡히지 않은 예외에서는 호출이 보장되지 않는다.
 
 > **면접 답변**
 > RAII means tying resource management to object lifetime. The constructor acquires the resource and the destructor releases it automatically.
@@ -442,8 +443,8 @@ p.print();
 // 내부적으로: Person::print(&p);
 ```
 
-- **일반 멤버 함수:** `TYPE* const this` — 주소 변경 불가, 값 변경 가능
-- **const 멤버 함수:** `const TYPE* const this` — 값 변경 불가 (§16)
+- **일반 멤버 함수:** `this`의 타입은 `TYPE*` — `this` 자체는 바꿀 수 없고(prvalue), 객체 값은 변경 가능
+- **const 멤버 함수:** `this`의 타입은 `const TYPE*` — 값 변경 불가 (`mutable` 멤버 제외) (§16)
 
 `static` 멤버 함수에는 `**this`가 없다**.
 
@@ -873,6 +874,8 @@ private:
     std::string name;
 
 public:
+    explicit Profile(std::string n) : name(std::move(n)) {}
+
     std::string getName() const {
         return name;
     }
@@ -898,8 +901,8 @@ std::cout << p.getName();  // OK — const 멤버 함수만 호출 가능
 
 | 함수 종류    | this의 타입 (개념)                  |
 | -------- | ------------------------------ |
-| 일반 멤버    | `T* const` — 객체 내용 수정 가능       |
-| const 멤버 | `const T* const` — 객체 내용 수정 불가 |
+| 일반 멤버    | `T*` — 객체 내용 수정 가능             |
+| const 멤버 | `const T*` — 객체 내용 수정 불가       |
 
 
 > **면접 답변**
@@ -1156,12 +1159,14 @@ public:
         other.len = 0;
         return *this;
     }
+
+    ~StringWrapper() { delete[] data; }  // 소유한 버퍼 해제
 };
 ```
 
 ### noexcept on move
 
-`std::vector` 등이 **reallocate** 할 때 move가 `noexcept`이면 move, 아니면 copy를 선택한다. move ctor에 `noexcept` 붙이는 습관.
+`std::vector` 등이 **reallocate** 할 때, 복사 가능한 타입은 move가 `noexcept`일 때만 move하고 아니면 copy를 선택한다 (move-only 타입은 `noexcept`가 아니어도 move). move ctor에 `noexcept` 붙이는 습관.
 
 > **면접 답변**
 > Move semantics transfers ownership of resources instead of copying them. `std::move` casts to rvalue to enable move construction or move assignment. This is critical for performance with containers and Rule of Five.
@@ -1208,7 +1213,7 @@ struct Child  { std::shared_ptr<Parent> parent; };  // leak — 서로 refcount 
 > **면접 답변**
 > `unique_ptr` represents exclusive ownership. `shared_ptr` represents shared ownership using reference counting. `weak_ptr` observes a shared object without owning it.
 
-**함정:** 다형적 타입을 `shared_ptr<Base>`로 쓸 때도 **virtual destructor** 필요.
+**주의:** `make_shared<Derived>()`나 `Derived*`로 만든 `shared_ptr<Base>`는 `Derived`용 deleter를 저장하므로 virtual destructor가 없어도 `Derived` 소멸자가 불린다. 하지만 `unique_ptr<Base>`나 `Base*`를 통해 소유권이 넘어오면 UB이므로, 다형적 base에는 항상 virtual destructor를 선언한다.
 
 ---
 
@@ -1334,6 +1339,8 @@ public:
     virtual void askForPromotion() = 0;
 };
 ```
+
+> 참고: 이 예제와 `oop/AbstractEmployee.hpp`에는 virtual destructor가 없다. base 포인터로 `delete` 하면 UB이므로 실제로는 `virtual ~AbstractEmployee() = default;`를 넣어야 한다.
 
 `oop/main.cpp`에서 `Employee`, `Developer`, `Teacher`가 구현.
 

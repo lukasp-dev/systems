@@ -39,6 +39,7 @@ int* const p3 = &x;
 const int* const p4 = &x;
 // p4 = &y;  // ERROR
 // *p4 = 30; // ERROR
+```
 
 ---
 

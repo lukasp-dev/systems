@@ -8,7 +8,7 @@ A pointer is often initialized to `nullptr` to signify it isn't holding a valid 
 
 ```cpp
 int* ptr = nullptr;
-*ptr = 42; // CRASH! Trying to write 42 to address 0x0
+*ptr = 42; // UB! 보통은 segmentation fault 지만 보장되지는 않음
 ```
 
 Always check if a pointer is valid before dereferencing it, or use modern language features like references that cannot be null.
@@ -57,7 +57,7 @@ int main(){
 
 2. The return statement hands over that memory address to `ptr` in the `main` function.
 
-3. Immediately after handing over the address, the function terminates, and the stack frame containing `local_var` is completely wiped/reclaimed by the OS.
+3. Immediately after handing over the address, the function terminates and the lifetime of `local_var` ends. Its stack space is not erased; the stack pointer just moves, so later calls can overwrite it.
 
 4. Consequently, `ptr` in the `main` function is left holding a ghost address, a room that no longer exists.
 
@@ -80,7 +80,7 @@ delete ptr;
 
 // .. tons of code in between ...
 
-delete ptr; // CRASH.
+delete ptr; // UB: double free (crash 가 보장되지는 않음)
 ```
 
 **use smart pointers!**

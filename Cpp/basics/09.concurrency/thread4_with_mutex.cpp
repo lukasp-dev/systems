@@ -9,7 +9,8 @@
  * We will use a mutex to protect the shared_value
  * so that only one thread can access it at a time
  * 
- * sometimes mutex is also called a binary semaphore
+ * A mutex is NOT the same as a binary semaphore: a mutex has an owner and only
+ * the owning thread may unlock it. A semaphore has no owner.
  */
 
 std::mutex gLock;

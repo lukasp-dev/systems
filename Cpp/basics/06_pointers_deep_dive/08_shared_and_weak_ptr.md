@@ -11,7 +11,7 @@ auto p2 = p1; // strong count increments
 ```
 
 ### 2) Performance and correctness notes
-- Ref-count increments/decrements are atomic (thread-safe for ownership ops).
+- Ref-count increments/decrements are atomic, so distinct `shared_ptr` instances sharing one object can be copied/destroyed from different threads. Modifying the **same** instance concurrently is a data race.
 - Pointee access itself is not synchronized automatically.
 - `shared_ptr` has overhead; do not use it as default pointer type.
 
