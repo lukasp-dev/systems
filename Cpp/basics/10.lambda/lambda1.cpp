@@ -21,6 +21,7 @@
  */
 
 #include <iostream>
+#include <thread>
 
 int main() {
     int x = 10;
@@ -31,7 +32,7 @@ int main() {
 
     x = 20;
 
-    cout << f(5) << endl; // 15
+    std::cout << f1(5) << std::endl; // 15
     /**
      * [x] in the lambda menas
      * that x is captured by value. It's like a copy of x.
@@ -53,7 +54,7 @@ int main() {
      a = 10;
      b = 20;
 
-     cout << f() << "\n";
+     std::cout << f2() << "\n";
 
     /**
      * this prints out 7 because it's [=] which is to capture all by value.
@@ -72,8 +73,8 @@ int main() {
         return y;
      };
 
-     cout << f3() << "\n";
-     cout << y << "\n";
+     std::cout << f3() << "\n";
+     std::cout << y << "\n";
 
      /**
       * this prints out 15 and 5 because it's mutable.
@@ -83,15 +84,15 @@ int main() {
       */
 
     // Example with thread
-    int x = 0;
+    int z = 0;
 
     std::thread t([&]() {
-        x++;
+        z++;
     });
 
     t.join();
 
-    cout << x << "\n"; // 1
+    std::cout << z << "\n"; // 1
 
      return 0;
 }

@@ -1050,6 +1050,7 @@ std::string, std::vector, std::unique_ptr 등 RAII 타입에 맡기면
 #include <algorithm>
 #include <cstddef>
 #include <memory>
+#include <utility>
 
 class Buffer {
 public:
@@ -1067,8 +1068,13 @@ public:
         return *this;
     }
 
-    Buffer(Buffer&&) noexcept = default;
-    Buffer& operator=(Buffer&&) noexcept = default;
+    Buffer(Buffer&& other) noexcept
+        : size_(std::exchange(other.size_, 0)), data_(std::move(other.data_)) {}
+    Buffer& operator=(Buffer&& other) noexcept {
+        size_ = std::exchange(other.size_, 0);
+        data_ = std::move(other.data_);
+        return *this;
+    }
 
     void swap(Buffer& rhs) noexcept {
         std::swap(size_, rhs.size_);

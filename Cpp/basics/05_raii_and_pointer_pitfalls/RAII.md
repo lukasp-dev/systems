@@ -19,6 +19,10 @@ class Collection{
             delete[] data;
         }
 
+        // raw pointer 를 소유하므로 복사 금지 (안 하면 double delete)
+        Collection(const Collection&) = delete;
+        Collection& operator=(const Collection&) = delete;
+
         int& operator[] (size_t index) {
             return data[index];
         }

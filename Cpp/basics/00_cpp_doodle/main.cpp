@@ -421,7 +421,7 @@ public:
 class A {
     int x;
 
-    satic void foo(A& obj){
+    static void foo(A& obj){
         std::cout << obj.x;
     }
 };
@@ -787,7 +787,7 @@ int main(){
     Contact contactCopy = c1; // copy constructor (클래스 내부에 두 번째로 정의된 constructor가 불림)
 
     Data d1(10);
-    Data d2 = d1; // d1.p와 d2.p가 같은 주소
+    // Data d2 = d1; // shallow copy: d1.p와 d2.p가 같은 주소
     // 둘 다 destructor에서 delete -> double free -> UB(Undefined Behavior)
 
     // 18. Smart Pointers
@@ -806,7 +806,7 @@ int main(){
     {
         auto sp3 = sp2;
         std::cout << sp2.use_count(); // 2
-    } // sp2 소멸 -> refCount--;
+    } // sp3 소멸 -> refCount--;
     std::cout << sp1.use_count(); // 1
 
     // circular reference in case
@@ -841,7 +841,7 @@ int main(){
 
     class Child {
     public:
-        std::weak_ptr<Paarent> p;
+        std::weak_ptr<Parent> p;
     };
 
     이렇게 되면 아래처럼 코드를 써도

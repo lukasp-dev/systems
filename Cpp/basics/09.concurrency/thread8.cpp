@@ -20,21 +20,20 @@ int main() {
     // Must wait on work, done by the working thread
     std::thread reporter([&](){
         std::unique_lock<std::mutex> lock(gLock);
-        if(!notified) {
-            // wait() blocks the current thread until the condition variable is woken up
-            gConditionVariable.wait(lock);
-        }
+        // the predicate handles spurious wakeups and a notify that already happened
+        gConditionVariable.wait(lock, [&] { return notified; });
         std::cout << "Reporter, result is: " << result << std::endl;
     });
 
     // Working thread
     std::thread worker([&](){
-        std::unique_lock<std::mutex> lock(gLock);
-        // Do our work, because we have the lock
-        int result = 42 + 1 + 7;
-        // Our work is done
-        notified = true;
+        // Do the slow work without holding the lock
         std::this_thread::sleep_for(std::chrono::seconds(5));
+        {
+            std::lock_guard<std::mutex> lock(gLock);
+            result = 42 + 1 + 7;
+            notified = true;
+        }
         std::cout << "work complete!" << "\n";
 
         // Wake up a thread, that is waiting, 

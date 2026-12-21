@@ -2,8 +2,8 @@
 In C++, a pointer is a primitive type that hold a **Virtual Memory address**. While high-level languages treat "references" as magic handles, HFT engineers treat pointers as **offsets** that interact directly with the CPU's memory controller.
 
 ### 1. The Anatomy of an Address
-On a 65-bit architecture (x86_64 or ARM64), `sizeof(void*)` is 8 bytes. However, the hardware uses a trick.
-- The 48-bit Limit: Most modern CPUs only use the lower 48 bits for actual addressing ($2^{48} \approx 256$).
+On a 64-bit architecture (x86_64 or ARM64), `sizeof(void*)` is 8 bytes. However, the hardware uses a trick.
+- The 48-bit Limit: Most modern CPUs only use the lower 48 bits for actual addressing ($2^{48}$ = 256 TiB).
 - Sign Extension: Bits 48-63 must match bit 47. This is called **Canonical Address**. If you try to dereference on a non-canonical address, the CPU triggers a `segmentation fault` at the hardware level.
     - 결론적으로, 현재의 64 비트 컴퓨터는 64비트라는 이름표만 달고 있고, 실제로는 가상 메모리의 중간 부분을 잘라낸 채 양 끝만 사용하고 있다. 모든 부분을 다 본다기보다는, 약속된 범위 안에서만 메모리를 사용하도록 하드웨어적으로 강제하고 있는 셈.
 - MMU: Your pointer doesn't point to a physical RAM pin. It points to a **Virtual Address Space (VAS)**. The Memory Management Unit (MMU) translates this to physical RAM using Page Tables.
@@ -30,7 +30,7 @@ nullptr isn't forced or hacked into an in*. Rather, it is a special object nativ
 
 ### 3. Alignment and Padding
 A pointer should always point to an address that is a multiple of the data type's size.
-- A uint64_t* (8 bytes) should point to an address ending in 0, 8, or G in hex.
+- A uint64_t* (8 bytes) should point to an address ending in 0 or 8 in hex.
 
 ### 4. Memory Segments
 Knowing "where" a pointer points is the first step in debugging high-performance systems.

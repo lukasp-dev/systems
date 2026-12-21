@@ -6,15 +6,15 @@ template is such a broad topic, some might think it's just the generics in Java,
 #include <iostream>
 #include <string>
 void Print(int value){
-    std::vout << value << std::endl;
+    std::cout << value << std::endl;
 }
 
 void Print(std::string value){
-    std::vout << value << std::endl;
+    std::cout << value << std::endl;
 }
 
 void Print(float value){
-    std::vout << value << std::endl;
+    std::cout << value << std::endl;
 }
 
 int main(){
@@ -115,7 +115,7 @@ When you say the code following the template declaration is "finalized", you are
        T data[Size];
    };
    ```
-   This ensuresthe memory is reserved on the **Stack**, which is lightening-fast and requires zero dynamic allocation logic during execution.
+   The array lives inside the object, so no dynamic allocation is needed. A local `StaticArray` is on the **Stack**; a global or heap-allocated one is not.
 
 ### Taking this further: `if constexpr`
 

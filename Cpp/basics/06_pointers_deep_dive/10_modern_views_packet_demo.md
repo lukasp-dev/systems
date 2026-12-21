@@ -132,86 +132,86 @@ int main() {
 }
 ```
 
-    ---
+---
 
-    ## 3) Walkthrough (line-of-thinking)
+## 3) Walkthrough (line-of-thinking)
 
-    ### `parse_header`
-    - checks minimum header size first
-    - parses each integer field with dedicated big-endian readers
-    - validates that full payload is actually present
-    - returns `std::optional<Header>` for parse success/failure
+### `parse_header`
+- checks minimum header size first
+- parses each integer field with dedicated big-endian readers
+- validates that full payload is actually present
+- returns `std::optional<Header>` for parse success/failure
 
-    ### `payload_ascii_view`
-    - builds a `span` subview for payload
-    - returns `string_view` over same bytes
-    - zero-copy, but caller must ensure original frame lifetime
+### `payload_ascii_view`
+- builds a `span` subview for payload
+- returns `string_view` over same bytes
+- zero-copy, but caller must ensure original frame lifetime
 
-    ### `packet_type_or_default`
-    - converts raw wire value to strong enum boundary
-    - unknown values handled by default branch
+### `packet_type_or_default`
+- converts raw wire value to strong enum boundary
+- unknown values handled by default branch
 
-    ---
+---
 
-    ## 4) Interview takeaways from this example
+## 4) Interview takeaways from this example
 
-    1. "I avoid direct struct reinterpretation for wire data; I parse bytes explicitly."
-    2. "I use `span`/`string_view` to avoid copies and keep interfaces clean."
-    3. "I represent parse failure with `optional`, not magic values."
-    4. "For bit-level inspection I use `bit_cast`, not unsafe pointer punning."
+1. "I avoid direct struct reinterpretation for wire data; I parse bytes explicitly."
+2. "I use `span`/`string_view` to avoid copies and keep interfaces clean."
+3. "I represent parse failure with `optional`, not magic values."
+4. "For bit-level inspection I use `bit_cast`, not unsafe pointer punning."
 
-    ---
+---
 
-    ## 5) Try-it-yourself exercises
+## 5) Try-it-yourself exercises
 
-    1. Add checksum byte and verify it during parsing.
-    2. Add packet types (`Ack`, `Error`) and switch handling.
-    3. Reject non-ASCII payload cleanly.
-    4. Return structured parse error enum instead of just `nullopt`.
+1. Add checksum byte and verify it during parsing.
+2. Add packet types (`Ack`, `Error`) and switch handling.
+3. Reject non-ASCII payload cleanly.
+4. Return structured parse error enum instead of just `nullopt`.
 
-    ---
+---
 
-    ## 6) Wrong vs Correct implementations
+## 6) Wrong vs Correct implementations
 
-    ### Case A: Direct struct reinterpret cast (wrong in practice)
+### Case A: Direct struct reinterpret cast (wrong in practice)
 
-    ```cpp
-    // DON'T do this on wire bytes:
-    // Header* h = reinterpret_cast<Header*>(frame.data());
-    ```
+```cpp
+// DON'T do this on wire bytes:
+// Header* h = reinterpret_cast<Header*>(frame.data());
+```
 
-    Problems:
-    1. packet bytes may not satisfy `Header` alignment
-    2. wire is big-endian; host may be little-endian
-    3. padding/layout assumptions can differ across builds/ABIs
+Problems:
+1. packet bytes may not satisfy `Header` alignment
+2. wire is big-endian; host may be little-endian
+3. padding/layout assumptions can differ across builds/ABIs
 
-    Correct approach:
-    - parse fixed-width fields from bytes explicitly (`read_u16_be`, `read_u32_be`)
+Correct approach:
+- parse fixed-width fields from bytes explicitly (`read_u16_be`, `read_u32_be`)
 
-    ### Case B: Dangling `string_view`
+### Case B: Dangling `string_view`
 
-    Wrong:
-    ```cpp
-    std::string_view make_view_bad() {
-        std::string tmp = "abc";
-        return tmp; // dangling
-    }
-    ```
+Wrong:
+```cpp
+std::string_view make_view_bad() {
+    std::string tmp = "abc";
+    return tmp; // dangling
+}
+```
 
-    Correct:
-    ```cpp
-    std::string make_owner() {
-        return "abc";
-    }
-    ```
-    or return a view only when owner lifetime is guaranteed externally.
+Correct:
+```cpp
+std::string make_owner() {
+    return "abc";
+}
+```
+or return a view only when owner lifetime is guaranteed externally.
 
-    ### Case C: Enum conversion without boundary check
+### Case C: Enum conversion without boundary check
 
-    Wrong:
-    ```cpp
-    PacketType p = static_cast<PacketType>(raw_from_wire); // blindly trusts value
-    ```
+Wrong:
+```cpp
+PacketType p = static_cast<PacketType>(raw_from_wire); // blindly trusts value
+```
 
-    Correct:
-    - keep a conversion function (`packet_type_or_default`) with explicit `switch`.
+Correct:
+- keep a conversion function (`packet_type_or_default`) with explicit `switch`.

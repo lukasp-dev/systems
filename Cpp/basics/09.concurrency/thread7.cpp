@@ -18,18 +18,21 @@ promise  ---- result ---->  future
 producer                    consumer
 */
 
+#include <future>
+#include <iostream>
+#include <thread>
+
 int main() {
     std::promise<int> p;
     std::future<int> f = p.get_future();
 
     std::thread t([&p](){
         p.set_value(10);
-    })
+    });
 
     std::cout << f.get() << "\n";
 
     t.join();
-    return 0;
 
     // 3. std::async
     //      a. Starts a function asynchronously.

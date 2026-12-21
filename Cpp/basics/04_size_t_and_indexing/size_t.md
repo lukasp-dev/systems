@@ -11,7 +11,7 @@ Memory Address Abstraction via `std::size_t` means using a conceptual type that 
 ### Why `std::size_t` is mandatory (vs.`int`)
 
 - Memory Safety (Range): On a 64-bit systems, a 32-bit `unsigned int` caps out at 4GB. If you index a large order book or tick-data array exceeding 4 GB, an `int` will overflow, leading to memory corruption. `size_t` guarantees it can address the entire available memory.
-- Performance (Native Width): `size_t` matches the CPU's native word size (register width). The CPU can process `size_t`, and it guarantees it can address the entire available memory.
+- Performance (Native Width): on mainstream platforms `size_t` matches the register width (the standard does not guarantee this).
 - Semantic Correctness: Using `size_t` communicates intent. It tells other engineers (and the compiler) that the variable is a non-negative count or a memory offset, not a mathematical value that can be negative.
 
 ### Critical Pitfalls
@@ -21,7 +21,7 @@ for (std::size_t i = n - 1; i >= 0; --i) // ERROR: Infinite loop when i wraps ar
 ```
 
 ### relationships with `operator[]`
-`operator[]` is the subscript operator used to access elements in a container via an index. In C++ tandard containers, it takes a `std::size_t` as an argument to ensure the index aligns with the system's memory addressing capabilities. Unlike the `at()` member function, `operator[]` does not perform bounds checking, making it the preferred choice for performance_critical applications like hft.
+`operator[]` is the subscript operator used to access elements in a container via an index. In C++ tandard containers, it takes the container's `size_type` (usually `std::size_t`) as an argument to ensure the index aligns with the system's memory addressing capabilities. Unlike the `at()` member function, `operator[]` does not perform bounds checking, making it the preferred choice for performance_critical applications like hft.
 
 preferred way of iterating over a container:
 ```cpp

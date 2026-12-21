@@ -16,7 +16,7 @@ Most of the times, **number 1** is true, except when `const` keyword is appended
 #include <string>
 
 void func(int& a){
-    cout << "this function was fired~!" << "\n";
+    std::cout << "this function was fired~!" << "\n";
 }
 
 int main(){

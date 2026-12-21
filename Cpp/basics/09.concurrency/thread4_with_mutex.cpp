@@ -18,7 +18,6 @@ static int shared_value = 0;
 void shared_value_increment(){
     gLock.lock();
     shared_value = shared_value + 1;
-    shared_value = shared_value + 1;
     gLock.unlock();
 }
 

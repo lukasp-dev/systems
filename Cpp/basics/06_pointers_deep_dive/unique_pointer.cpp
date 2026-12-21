@@ -1,4 +1,4 @@
-#include <bits/stdc++.h>
+#include <utility>
 using namespace std;
 
 template<typename T>
@@ -26,11 +26,11 @@ public:
      */
     unique_pointer& operator=(const unique_pointer&) = delete;
 
-    unique_pointer(unique_pointer&& src) : m_ptr(src.m_ptr) {
+    unique_pointer(unique_pointer&& src) noexcept : m_ptr(src.m_ptr) {
         src.m_ptr = nullptr;
     }
 
-    unique_pointer& operator=(unique_pointer&& src) {
+    unique_pointer& operator=(unique_pointer&& src) noexcept {
         if(this != &src) {
             delete m_ptr;
             m_ptr = src.m_ptr;
@@ -44,7 +44,11 @@ public:
         delete m_ptr;
     }
 
-    T* operator->() {
+    T& operator*() const {
+        return *m_ptr;
+    }
+
+    T* operator->() const {
         return m_ptr;
     }
 };
