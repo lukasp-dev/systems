@@ -46,7 +46,7 @@ Knowing "where" a pointer points is the first step in debugging high-performance
 ---
 
 ### Quick correction + interview precision
-- On modern desktop/server systems we call it 64-bit architecture (not 65-bit).
+- On modern desktop/server systems we call it 64-bit architecture.
 - Typical user-space virtual addresses are a canonical subset of 64 bits (platform-dependent exact width).
 - Core interview point: pointer width is commonly 8 bytes on 64-bit targets, but always trust `sizeof(void*)` for portability.
 

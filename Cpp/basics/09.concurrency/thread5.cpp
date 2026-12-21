@@ -18,8 +18,9 @@ std::mutex gLock;
 void shared_value_increment(){
     // lock_guard is a wrapper around the mutex that ensures the mutex is unlocked when the lock_guard goes out of scope
     // so it's like RAII (Resource Acquisition Is Initialization)
-    // if I didn't use lock_guard, I would have to manually unlock in both
-    // after the catch block and inside the try block.
+    // without lock_guard, every path out of the function must unlock exactly once:
+    // here a single unlock after the catch block (plus one before any early return or rethrow).
+    // Unlocking twice is undefined behavior.
     std::lock_guard<std::mutex> lock(gLock);
     // gLock.lock();
     try {

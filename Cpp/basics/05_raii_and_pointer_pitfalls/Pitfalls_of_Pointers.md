@@ -4,7 +4,7 @@ Some commonly come up errors when dealing with pointers
 
 
 ### 1. `nullptr` dereference
-A pointer is often initialized to `nullptr` to signify it isn't holding a valid memory address yet. If your code attempts to read or write to that pointer before assigning it a valid address, the operating system will immediately crash your program (typically with a Segmentation Fault).
+A pointer is often initialized to `nullptr` to signify it isn't holding a valid memory address yet. Reading or writing through it before assigning a valid address is undefined behavior; on typical systems it crashes with a Segmentation Fault.
 
 ```cpp
 int* ptr = nullptr;

@@ -782,7 +782,7 @@ Overloading  = compile-time polymorphism
 Overriding   = runtime polymorphism
 ```
 
-**함정:** 부모에 `virtual void f(int)`가 있는데 자식에 `void f(double)`를 만들면 **override가 아니라 overload** — `override`를 붙이면 컴파일러가 잡아준다.
+**함정:** 부모에 `virtual void f(int)`가 있는데 자식에 `void f(double)`를 만들면 override도 overload도 아니라 **name hiding** 이다. 자식의 `f`가 부모의 `f`를 가려서 `d.f(1)`은 `f(double)`을, `Base*`를 통한 `p->f(1)`은 `Base::f(int)`를 부른다. `override`를 붙이면 컴파일러가 잡아주고, 둘 다 보이게 하려면 `using Base::f;`를 쓴다.
 
 ---
 
@@ -975,7 +975,7 @@ public:
 ```
 
 > **면접 답변**
-> The default copy constructor performs shallow copy. If the class owns dynamic memory, we may need a custom copy constructor for deep copy.
+> The implicit copy constructor copies member by member, so `std::string` or `std::vector` members are deep-copied, but a raw owning pointer is copied shallowly. In that case we need a custom copy constructor, or better, an RAII member.
 
 ---
 
@@ -1001,6 +1001,8 @@ Data c = a;  // copy constructor (다른 것!)
 면접에서 이 차이 **자주** 물어본다.
 
 ### copy-and-swap idiom (면접 플러스)
+
+아래 `operator=`는 §17의 `operator=(const Data&)`를 **대체**한다. 둘 다 두면 `a = b`가 모호해져 컴파일 에러가 난다.
 
 ```cpp
 void swap(Data& rhs) noexcept {

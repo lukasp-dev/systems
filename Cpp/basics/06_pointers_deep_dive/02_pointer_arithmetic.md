@@ -14,7 +14,7 @@ if asked about `void*` arithmetic, it is illegal in ISO C++ because the size of 
 
 ### 02. Hardware Efficiency: The `LEA` instruction
 Modern x86_64 CPUs use the **LEA (Load Effective Address)** instruction to perform pointer arithmetic.
-- Mechanism: LEA can calculate `Base + (Index * Scale) + Displacement` in a single clock cycle.
+- Mechanism: LEA can calculate `Base + (Index * Scale) + Displacement` in a single instruction (its latency depends on the microarchitecture).
 - Performance: This is why array indexing (`arr[i]`) is very cheap. LEA and x86 addressing modes scale only by 1, 2, 4, or 8; other element sizes need extra arithmetic.
 
 ### 03. Pointer Subtraction & `std::ptrdiff_t`

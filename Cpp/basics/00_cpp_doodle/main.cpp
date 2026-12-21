@@ -447,7 +447,7 @@ class Profile{
 private:
     std::string name;
 public:
-    Profile(const std::string& n):name(std::move(n)){}
+    Profile(std::string n):name(std::move(n)){}
 
     std::string getName() const {
         return name;
@@ -625,9 +625,9 @@ public:
  * +-------------+----------------+-------------------+--------------------------+
  *
  * # 왜 new/delete 대신에 smart pointer?
- * RAII - 소멸자가 다종으로 해제해서 leak/double-free를 막는다. 예외가 나도 안전
+ * RAII - 소멸자가 자동으로 해제해서 leak/double-free를 막는다. 예외가 나도 안전
  * # unique vs shared 언제?
- * 기본은 unique(단독 소유, 오버헤드 0). 진짜 여러 주체가 고유해야 할 때만 shared. shared는 refcount 관리 비용이 있음.
+ * 기본은 unique(단독 소유, 오버헤드 0). 진짜 여러 주체가 공유해야 할 때만 shared. shared는 refcount 관리 비용이 있음.
  * # 순환 참조 (circular reference) - 거의 무조건 물어봄
  * struct Parent {std::shared_ptr<Child> child; };
  * struct Child {std::shared_ptr<Parent> parent; }; 
@@ -671,7 +671,7 @@ public:
 
 class Child {
 public:
-    std::shared_ptr<Parent> p;
+    std::weak_ptr<Parent> p; // weak_ptr 로 순환 참조를 끊음
 };
 
 /** 19. Virtual Table (vtable/vptr)
