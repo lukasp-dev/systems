@@ -37,8 +37,8 @@ Effective+Modern+C++.pdf
 high-perf-auction-engine
 
 # specific files
-basics/09.concurrency/thread1_with_lambda
-basics/09.concurrency/thread4_with_mutex
+Cpp/basics/09.concurrency/thread1_with_lambda
+Cpp/basics/09.concurrency/thread4_with_mutex
 data_structures/arrayList/ArrayList
 data_structures/linkedList/CircularSinglyLinkedList
 data_structures/linkedList/DoublyLinkedList

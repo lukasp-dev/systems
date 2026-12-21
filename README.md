@@ -12,11 +12,21 @@ through small programs, algorithm exercises, and focused experiments.
 
 ## Repository layout
 
+- `Cpp/`: C++ language study.
+  - `basics/`: core grammar and OOP, value categories, type deduction, RAII,
+    pointers, templates, concurrency, and lambdas.
+  - `CppNuts/`: C++ interview questions.
 - `algorithms/`: algorithm exercises and problem-focused implementations.
+- `data_structures/`: data structure implementations.
+- `class_design/`: small class design exercises.
+- `oop/`: object-oriented programming example.
+- `coding_and_debugging/`: floating point, macros, operators, and common mistakes.
+- `OS/`: operating system notes and code (OSTEP, MiniOS).
+- `system-and-networks/`: networking and thread notes.
+- `linux/`: Linux filesystem notes.
+- `memory/`, `no_code_programming/`: notes on how memory works.
+- `pictures/`: images used in the notes.
 - `sandbox/`: compile and run anything you want.
-- `00.cpp_basics/`: language fundamentals and syntax drills.
-- Additional folders are added over time for topics like systems, networking,
-  and architecture-oriented C++ practice.
 
 ## Prerequisites
 
@@ -40,7 +50,7 @@ g++ -Wall -Wextra -Werror -std=c++17 .\1_hello_world.cpp -o hello.exe
 .\hello.exe
 ```
 
-### Sandbox quick run (Windows, `cpp\sandbox`)
+### Sandbox quick run (Windows, `sandbox`)
 
 ```powershell
 cd .\sandbox

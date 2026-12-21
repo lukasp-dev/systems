@@ -1,7 +1,7 @@
 # C++ OOP — 면접 직전 완주 가이드
 
 > 영상 없이 VS Code에서 **따라 치면서** 끝까지 읽을 수 있도록 정리한 문서.
-> 레포의 `01_core_grammar_and_oop/`, `interview_questions/CppNuts/`, `oop/` 내용을 통합했습니다.
+> 레포의 `01_core_grammar_and_oop/`, `Cpp/CppNuts/`, `oop/` 내용을 통합했습니다.
 
 ---
 
@@ -37,7 +37,7 @@ copy / move     — 값이 어떻게 전달되는가 (Rule of 0/3/5)
 
 ```text
 알고리즘 / 자료구조 로직     → algorithms/, greedy, heap 등 (별도)
-STL 복잡도·컨테이너 선택    → basics/08_curriculum_and_interview/02_stl_and_complexity.md
+STL 복잡도·컨테이너 선택    → Cpp/basics/08_curriculum_and_interview/02_stl_and_complexity.md
 TCP/UDP, 네트워크 이론       → system-and-networks/networking/
 process / thread / OS       → OS/OSTEP/, system-and-networks/thread/
 malloc 직접 구현            → 시스템 메모리 (별도)
@@ -115,7 +115,7 @@ g++ -std=c++17 -Wall -Wextra -o out main.cpp && ./out
 ### 추천 실습 폴더
 
 ```text
-basics/cpp_interview_practice/
+Cpp/basics/cpp_interview_practice/
   01_class_basics.cpp
   02_raii.cpp
   03_polymorphism.cpp
@@ -128,16 +128,16 @@ basics/cpp_interview_practice/
 
 | 주제                           | 경로                                                              |
 | ---------------------------- | --------------------------------------------------------------- |
-| OOP interview core + factory | `basics/01_core_grammar_and_oop/04.class.md`                    |
-| lvalue / rvalue / move       | `basics/02_value_categories/lvalue_and_rvalue.md`               |
-| static 멤버                    | `basics/01_core_grammar_and_oop/06.static_members.md`           |
-| RAII                         | `basics/05_raii_and_pointer_pitfalls/RAII.md`                   |
-| smart pointers               | `basics/06_pointers_deep_dive/07_unique_ptr.md` 등               |
-| 면접 pitfalls                  | `basics/08_curriculum_and_interview/05_quick_sheet_pitfalls.md` |
+| OOP interview core + factory | `Cpp/basics/01_core_grammar_and_oop/04.class.md`                    |
+| lvalue / rvalue / move       | `Cpp/basics/02_value_categories/lvalue_and_rvalue.md`               |
+| static 멤버                    | `Cpp/basics/01_core_grammar_and_oop/06.static_members.md`           |
+| RAII                         | `Cpp/basics/05_raii_and_pointer_pitfalls/RAII.md`                   |
+| smart pointers               | `Cpp/basics/06_pointers_deep_dive/07_unique_ptr.md` 등               |
+| 면접 pitfalls                  | `Cpp/basics/08_curriculum_and_interview/05_quick_sheet_pitfalls.md` |
 | 상속 실습 코드                     | `oop/main.cpp`, `oop/AbstractEmployee.hpp`                      |
-| OOP 4대 특성 + CRTP             | `interview_questions/CppNuts/Question2.md`                      |
-| Diamond problem              | `interview_questions/CppNuts/Question24.md`                     |
-| const correctness            | `interview_questions/CppNuts/Question30.md`                     |
+| OOP 4대 특성 + CRTP             | `Cpp/CppNuts/Question2.md`                      |
+| Diamond problem              | `Cpp/CppNuts/Question24.md`                     |
+| const correctness            | `Cpp/CppNuts/Question30.md`                     |
 
 
 ---
