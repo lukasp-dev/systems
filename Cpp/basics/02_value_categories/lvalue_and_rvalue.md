@@ -232,3 +232,139 @@ int main() {
     return 0;
 }
 ```
+
+---
+
+## Move와 copy elision
+
+### 1) 왜 필요한가
+
+컨테이너를 직접 만들거나 저지연 코드를 읽으려면, **지금 이 줄에서 복사가 일어나는지, 이동이 일어나는지, 아무것도 안 일어나는지** 바로 말할 수 있어야 한다.
+
+### 2) 따라 치기: 호출을 눈으로 보는 `Tracer`
+
+```cpp
+#include <cstdio>
+#include <utility>
+
+struct Tracer {
+    Tracer() { std::puts("default ctor"); }
+    ~Tracer() { std::puts("dtor"); }
+    Tracer(const Tracer&) { std::puts("copy ctor"); }
+    Tracer(Tracer&&) noexcept { std::puts("move ctor"); }
+    Tracer& operator=(const Tracer&) { std::puts("copy assign"); return *this; }
+    Tracer& operator=(Tracer&&) noexcept { std::puts("move assign"); return *this; }
+};
+
+int main() {
+    Tracer a;
+    Tracer b = a;              // copy ctor
+    Tracer c = std::move(a);   // move ctor
+    b = c;                     // copy assign
+    b = std::move(c);          // move assign
+
+    const Tracer d;
+    Tracer e = std::move(d);   // copy ctor! const rvalue 는 Tracer&& 에 바인딩 못 함
+}
+```
+
+`Tracer b = a;` 는 `=` 가 있어도 대입이 아니라 **생성**이다.
+
+### 3) 따라 치기: 함수에서 값 반환
+
+위의 `Tracer` 를 그대로 두고 `main` 을 바꾼다.
+
+```cpp
+Tracer make_prvalue() {
+    return Tracer{};           // C++17: 복사·이동 없음이 보장됨
+}
+
+Tracer make_named() {
+    Tracer t;
+    return t;                  // NRVO: 보통 생략되지만 보장은 아님. 생략 안 되면 move
+}
+
+Tracer make_bad() {
+    Tracer t;
+    return std::move(t);       // NRVO 를 막아서 move ctor 가 반드시 한 번 호출됨
+}
+
+int main() {
+    std::puts("--- prvalue");  Tracer a = make_prvalue();
+    std::puts("--- named");    Tracer b = make_named();
+    std::puts("--- bad");      Tracer c = make_bad();
+}
+```
+
+| 형태 | 일어나는 일 |
+|---|---|
+| `return T{};` | 호출한 쪽 자리에 바로 생성 (C++17 보장) |
+| `return local;` | NRVO 또는 move. `std::move` 를 쓰지 않는다 |
+| `return std::move(local);` | 항상 move. 손해 |
+| `return member_;` | copy (지역 변수가 아니므로 자동 move 없음) |
+
+### 4) 따라 치기: 특수 멤버 함수가 언제 사라지는가
+
+```cpp
+#include <type_traits>
+#include <string>
+
+struct Zero { std::string s; };                  // Rule of 0: 전부 자동 생성
+
+struct OnlyDtor {
+    std::string s;
+    ~OnlyDtor() {}                               // 소멸자를 선언하면 암시적 move 가 생성되지 않음
+};
+
+static_assert(std::is_nothrow_move_constructible_v<Zero>);
+static_assert(std::is_move_constructible_v<OnlyDtor>);          // 가능해 보이지만
+static_assert(!std::is_nothrow_move_constructible_v<OnlyDtor>); // 실제로는 copy ctor 가 선택됨
+
+int main() {}
+```
+
+- **Rule of 0**: 자원을 직접 소유하지 않으면 아무것도 선언하지 않는다.
+- **Rule of 5**: 소멸자, copy ctor, copy assign, move ctor, move assign 중 하나를 직접 써야 한다면 다섯 개를 모두 정한다.
+
+### 5) 따라 치기: `noexcept` 가 없으면 `vector` 는 복사한다
+
+```cpp
+#include <cstdio>
+#include <vector>
+
+struct Item {
+    Item() = default;
+    Item(const Item&) { std::puts("copy"); }
+    Item(Item&&) { std::puts("move"); }          // 다 치고 나서 noexcept 를 붙여 본다
+};
+
+int main() {
+    std::vector<Item> v;
+    v.reserve(2);
+    v.emplace_back();
+    v.emplace_back();
+    std::puts("--- reallocate");
+    v.emplace_back();                            // 지금은 copy 2번, noexcept 를 붙이면 move 2번
+}
+```
+
+재할당 도중에 move 가 예외를 던지면 원본이 이미 망가져서 되돌릴 수 없다. 그래서 move 가 `noexcept` 가 아니고 복사가 가능하면 `vector` 는 복사를 고른다 (`std::move_if_noexcept`).
+
+### 6) 일부러 깨뜨려 보기
+
+1. 3번 코드를 `-fno-elide-constructors` 로 빌드해서 출력이 어디서 달라지는지 본다. `make_prvalue` 는 왜 그대로인가?
+2. `Tracer` 의 move ctor 를 지우면(`= delete` 가 아니라 선언 자체를 삭제) 2번 코드의 `std::move(a)` 는 무엇을 호출하는가?
+3. 이번에는 `Tracer(Tracer&&) = delete;` 로 바꾼다. 위와 왜 다른가?
+
+### 7) 면접 꼬리 질문
+
+- `std::move` 는 런타임에 무슨 일을 하는가?
+- moved-from 객체에 해도 되는 연산은 무엇인가?
+- `const T` 객체를 `std::move` 하면 왜 복사되는가?
+- RVO 와 NRVO 의 차이는? 어느 쪽이 보장되는가?
+- move ctor 에 `noexcept` 를 왜 붙이는가?
+- 이름 있는 `T&&` 매개변수는 lvalue 인가 rvalue 인가?
+
+### 8) 최종 과제
+
+`vector<T>` 구현. 요구사항은 [RAII.md](../05_raii_and_pointer_pitfalls/RAII.md) 맨 아래에 있다. 예외 안전성까지 읽고 시작한다.

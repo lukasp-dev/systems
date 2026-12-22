@@ -60,7 +60,7 @@ AI는 리뷰어로만 쓴다. 먼저 직접 짜고, 그다음에 버그와 꼬�
 
 ## 시작 전 할 일
 
-- [ ] sanitizer가 도는 컴파일 환경 만들기 (현재 Homebrew clang은 SDK 설정이 깨져 있고, Apple clang은 AddressSanitizer가 시작되지 않음)
+- [x] sanitizer가 도는 컴파일 환경 만들기: `xcrun --sdk macosx clang++` (Apple clang 21)에서 ASan, UBSan, TSan 동작 확인
 
 ## 8주에 넣지 않은 것
 

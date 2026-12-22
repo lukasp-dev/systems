@@ -36,7 +36,22 @@ through small programs, algorithm exercises, and focused experiments.
 
 ## Build and run
 
-### Linux/macOS (g++)
+### macOS (Apple clang)
+
+Use `xcrun` so that Apple clang is picked. On my machine a plain `clang++`
+resolves to a Homebrew LLVM build whose AddressSanitizer binaries do not run.
+
+```bash
+# AddressSanitizer + UndefinedBehaviorSanitizer
+xcrun --sdk macosx clang++ -std=c++20 -Wall -Wextra -g \
+  -fsanitize=address,undefined main.cpp -o main && ./main
+
+# ThreadSanitizer (cannot be combined with AddressSanitizer)
+xcrun --sdk macosx clang++ -std=c++20 -Wall -Wextra -g \
+  -fsanitize=thread main.cpp -o main && ./main
+```
+
+### Linux (g++)
 
 ```bash
 g++ -Wall -Wextra -Werror -std=c++17 1_hello_world.cpp -o hello
