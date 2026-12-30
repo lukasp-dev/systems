@@ -45,7 +45,9 @@ Tracer b(r);
 
 ![lvalue, xvalue, prvalue의 관계와 각 줄의 Default Constructor, Copy Constructor, Move Constructor 호출 횟수](value_categories_en.png)
 
+> [!IMPORTANT]
 > **<mark style="background-color:#ffeb87;color:#172032">Value Category</mark>는 <ins>Expression</ins>의 성질이다.**
+
 
 파란 괄호(glvalue)는 어느 Object를 가리키는지 알 수 있는 두 범주를 묶는다. 보라색 괄호(rvalue)는 이 예에서 `Tracer&&`에 바인딩할 수 있는 두 범주를 묶는다. `std::move(r)`는 `a`를 가리키면서 Move 후보로 쓰이므로 두 그룹이 겹치는 **xvalue**다.
 
@@ -95,7 +97,10 @@ Copy 0회, Move 1회다. 첫 줄은 Reference만 연결한다. 두 번째 줄에
 
 ### 왜 `std::move(x)`를 `int&&`로 받을 수 있을까?
 
-`int x = 10;`에서 `x`는 lvalue다. `std::move(x)`는 같은 Object를 가리키는 xvalue이고, xvalue는 rvalue에 속한다. 따라서 **<ins style="text-decoration:underline wavy #2878dc 2px;text-underline-offset:4px">`int&&`에 바인딩할 수 있다.</ins>**
+`int x = 10;`에서 `x`는 lvalue다. `std::move(x)`는 같은 Object를 가리키는 xvalue이고, xvalue는 rvalue에 속한다.
+
+> [!NOTE]
+> **`std::move(x)`는 xvalue**이므로 **<ins style="text-decoration:underline wavy #2878dc 2px;text-underline-offset:4px">`int&&`에 바인딩할 수 있다.</ins>**
 
 아래 표는 세 Overload가 모두 선언되어 있을 때의 결과다. `const int y = 20;`도 함께 가정한다.
 
@@ -143,6 +148,7 @@ Tracer target(std::move(source));
 <details>
 <summary>정답과 이유</summary>
 
+> [!WARNING]
 > **Copy Constructor**가 호출된다. `std::move`는 <ins style="text-decoration:underline solid #dc3545 3px;text-underline-offset:4px">const를 보존한다</ins>.
 
 `std::move(source)`는 `const Tracer` 타입의 xvalue다. `Tracer&&`로 받을 수 없지만 `const Tracer&`로는 받을 수 있다.
@@ -417,6 +423,9 @@ int main() {
 | --- | --- | --- |
 | `Tracer b = a;` | `b`를 처음 만든다. | **Copy Constructor** |
 | `b = c;` | `b`가 이미 존재한다. | **<mark style="background-color:#a7f3c4;color:#142c23">Copy Assignment Operator</mark>** |
+
+> [!TIP]
+> **`=` 앞에 새 변수를 선언했는지 확인하자.** `Tracer b = a;`는 Initialization이고, 이미 만들어진 `b`에 값을 넣는 `b = c;`는 Assignment다.
 
 ### 함수에서 값 반환하기
 
