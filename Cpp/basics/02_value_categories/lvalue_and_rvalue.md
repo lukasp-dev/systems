@@ -30,7 +30,8 @@ Tracer b(r);
 
 [두 장의 Excalidraw 원본](value_categories.excalidraw) · [Tracer 실습](../05_raii_and_pointer_pitfalls/practice/move_semantics.cpp)
 
-**어느 Object를 쓰는가?** `&a == &r`은 참이다. Reference를 연결해도 새 Tracer Object가 생기지 않는다. 반면 `&a == &b`는 거짓이다. 복사 생성한 b는 자기 수명을 가진 별개의 Object다.
+> [!TIP]
+> **주소를 비교해 보자.** `&a == &r`은 참이다. `r`은 `a`의 별명이다. 반면 `&a == &b`는 거짓이다. Copy Constructor가 만든 `b`는 별개의 Object다.
 
 **어떤 Constructor를 부르는가?** 괄호 안의 식을 본다. 아래 표는 각 행에서 두 코드 중 하나를 선택했을 때의 결과다.
 
@@ -46,7 +47,7 @@ Tracer b(r);
 ![lvalue, xvalue, prvalue의 관계와 각 줄의 Default Constructor, Copy Constructor, Move Constructor 호출 횟수](value_categories_en.png)
 
 > [!IMPORTANT]
-> **<mark style="background-color:#ffeb87;color:#172032">Value Category</mark>는 <ins>Expression</ins>의 성질이다.**
+> **Value Category는 Expression의 성질이다.** `r`의 Declared Type은 `Tracer&&`지만, 이름 `r`은 lvalue이고 `std::move(r)`는 xvalue다.
 
 
 파란 괄호(glvalue)는 어느 Object를 가리키는지 알 수 있는 두 범주를 묶는다. 보라색 괄호(rvalue)는 이 예에서 `Tracer&&`에 바인딩할 수 있는 두 범주를 묶는다. `std::move(r)`는 `a`를 가리키면서 Move 후보로 쓰이므로 두 그룹이 겹치는 **xvalue**다.
@@ -100,7 +101,7 @@ Copy 0회, Move 1회다. 첫 줄은 Reference만 연결한다. 두 번째 줄에
 `int x = 10;`에서 `x`는 lvalue다. `std::move(x)`는 같은 Object를 가리키는 xvalue이고, xvalue는 rvalue에 속한다.
 
 > [!NOTE]
-> **`std::move(x)`는 xvalue**이므로 **<ins style="text-decoration:underline wavy #2878dc 2px;text-underline-offset:4px">`int&&`에 바인딩할 수 있다.</ins>**
+> **`std::move(x)`는 xvalue**이므로 **`int&&`에 바인딩할 수 있다.**
 
 아래 표는 세 Overload가 모두 선언되어 있을 때의 결과다. `const int y = 20;`도 함께 가정한다.
 
@@ -151,7 +152,7 @@ Tracer target(std::move(source));
 <details>
 <summary>정답과 이유</summary>
 
-> **Copy Constructor**가 호출된다. `std::move`는 <ins style="text-decoration:underline solid #dc3545 3px;text-underline-offset:4px">const를 보존한다</ins>.
+**Copy Constructor**가 호출된다. `std::move`는 **`const`를 보존한다.**
 
 `std::move(source)`는 `const Tracer` 타입의 xvalue다. `Tracer&&`로 받을 수 없지만 `const Tracer&`로는 받을 수 있다.
 
@@ -185,7 +186,8 @@ template< class T >
 constexpr std::remove_reference_t<T>&& move(T && t) noexcept;
 ```
 
-`T&&`가 여기서는 **Forwarding Reference**다. `T`가 Argument에서 추론되기 때문이다. 반면 `Tracer(Tracer&&)`의 Parameter Type은 이미 정해져 있다.
+> [!IMPORTANT]
+> **`T&&`가 항상 Forwarding Reference인 것은 아니다.** 위 함수에서는 `T`가 Argument에서 추론된다. 반면 `Tracer(Tracer&&)`의 Parameter Type은 이미 정해져 있어 Rvalue Reference로만 동작한다.
 
 | Argument   | 추론된 T        | Parameter after Reference Collapsing | Return Type         |
 | ---- | ------------ | ------------ | ------------- |
@@ -219,7 +221,10 @@ std::vector<double> target = std::move(large_data);
 
 ### DataManager에서 실제로 자원이 이동하는 줄
 
-`processData`의 Parameter에 Reference를 연결하는 줄과 `my_storage`에 대입하는 줄을 찾아보자. 아래 출력은 가능한 예시다. 이동 후 원본 vector의 크기가 항상 0이라고 가정하지 않는다.
+`processData`의 Parameter에 Reference를 연결하는 줄과 `my_storage`에 대입하는 줄을 찾아보자.
+
+> [!WARNING]
+> **이동 후 원본 vector의 크기가 0이라고 가정하지 말자.** 아래 출력은 한 가지 예다. 원본에 `front()`를 호출하려면 먼저 `empty()`가 거짓인지 확인한다.
 
 ```cpp
 #include <iostream>
@@ -365,6 +370,9 @@ int main() {
 
 </details>
 
+> [!CAUTION]
+> **Double Free는 Undefined Behavior다.** 이 예제에서 주소만 복사하고 `other.m_Data`를 그대로 두면 두 Object의 Destructor가 같은 버퍼에 `delete[]`를 호출할 수 있다. 이동한 뒤 원본 Pointer를 `nullptr`로 바꾸는 이유다.
+
 이 예제는 생성과 소멸에 집중한다. Assignment Operator는 구현하지 않았다. 실제 코드에서는 [RAII](../05_raii_and_pointer_pitfalls/RAII.md)와 표준 컨테이너를 먼저 고려한다.
 
 ## 면접 연습
@@ -382,7 +390,8 @@ int main() {
 
 </details>
 
-**Day 02 요약**　어떤 Object인지 확인하고, Argument Value Category와 `const`를 확인한 뒤, 호출 가능한 Overload를 비교한다.
+> [!TIP]
+> **면접에서는 이 순서로 설명하자.** 어느 Object를 가리키는가? Argument의 Value Category와 `const` 여부는 무엇인가? 어떤 Overload가 선택되는가?
 
 [표준 초안 · Value Category](https://eel.is/c++draft/basic.lval) · [std::move](https://eel.is/c++draft/forward) · [이동 후 상태](https://eel.is/c++draft/lib.types.movedfrom)
 
@@ -424,7 +433,7 @@ int main() {
 | 코드 | 실행 전 상태 | 호출되는 함수 |
 | --- | --- | --- |
 | `Tracer b = a;` | `b`를 처음 만든다. | **Copy Constructor** |
-| `b = c;` | `b`가 이미 존재한다. | **<mark style="background-color:#a7f3c4;color:#142c23">Copy Assignment Operator</mark>** |
+| `b = c;` | `b`가 이미 존재한다. | **Copy Assignment Operator** |
 
 > [!TIP]
 > **`=` 앞에 새 변수를 선언했는지 확인하자.** `Tracer b = a;`는 Initialization이고, 이미 만들어진 `b`에 값을 넣는 `b = c;`는 Assignment다.
@@ -462,6 +471,9 @@ int main() {
 | `return std::move(local);` | 이 예제에서는 NRVO가 막히고 Move Constructor를 호출한다     |
 | `return member_;`          | copy (지역 변수가 아니므로 자동 move 없음)      |
 
+> [!WARNING]
+> **`return std::move(t);`는 이 예제에서 NRVO를 막는다.** 지역 변수 `t`를 그대로 반환하면 NRVO가 가능하고, 생략되지 않아도 이 `Tracer`의 Move Constructor를 호출할 수 있다.
+
 ### 심화 · Destructor를 선언하면 Move Constructor는 어떻게 될까?
 
 ```cpp
@@ -481,6 +493,9 @@ static_assert(!std::is_nothrow_move_constructible_v<OnlyDtor>); // 실제로는 
 
 int main() {}
 ```
+
+> [!NOTE]
+> **`is_move_constructible_v<OnlyDtor>`가 참이어도 Move Constructor가 있다는 뜻은 아니다.** 이 예제에서는 Copy Constructor의 `const OnlyDtor&`가 rvalue를 받을 수 있다.
 
 * **Rule of 0**: 자원을 직접 소유하지 않으면 아무것도 선언하지 않는다.
 * **Rule of 5**: Destructor, Copy Constructor, Copy Assignment Operator, Move Constructor, Move Assignment Operator 중 하나를 직접 써야 한다면 다섯 개를 모두 정한다.
@@ -507,7 +522,10 @@ int main() {
 }
 ```
 
-`reserve(2)`는 최소 두 칸을 확보한다. 세 번째 삽입에서 Reallocation이 일어나는지 `capacity()`로 확인하자. Reallocation 때 이동이 예외를 던질 수 있고 복사가 가능하면, 많은 구현이 원본을 보존하기 위해 복사를 선택한다. Move Constructor에 `noexcept`를 붙이고 차이를 관찰하자.
+> [!TIP]
+> **먼저 `capacity()`를 확인하자.** `reserve(2)`는 최소 두 칸을 확보한다. 세 번째 삽입 전후에 `capacity()`가 달라졌다면 Reallocation이 일어났다.
+
+Reallocation 때 이동이 예외를 던질 수 있고 복사가 가능하면, 많은 구현이 원본을 보존하기 위해 복사를 선택한다. Move Constructor에 `noexcept`를 붙이고 차이를 관찰하자.
 
 [표준 초안 · Copy Elision](https://eel.is/c++draft/class.copy.elision) · [vector 용량](https://eel.is/c++draft/vector.capacity)
 
