@@ -138,6 +138,9 @@ int main(){
 
 ### 실습 2 · const 하나만 바꾸기
 
+> [!WARNING]
+> **Copy Constructor와 Move Constructor가 모두 있다.** `std::move(source)`를 어느 Parameter에 바인딩할 수 있는지 살펴보자.
+
 같은 `Tracer` 정의로 다음 두 줄을 읽어 보자. `std::move`를 썼는데도 Move Constructor가 선택되지 않을 수 있을까?
 
 ```cpp
@@ -148,7 +151,6 @@ Tracer target(std::move(source));
 <details>
 <summary>정답과 이유</summary>
 
-> [!WARNING]
 > **Copy Constructor**가 호출된다. `std::move`는 <ins style="text-decoration:underline solid #dc3545 3px;text-underline-offset:4px">const를 보존한다</ins>.
 
 `std::move(source)`는 `const Tracer` 타입의 xvalue다. `Tracer&&`로 받을 수 없지만 `const Tracer&`로는 받을 수 있다.
